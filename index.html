@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Self-Supervised Bioacoustic Denoising | Tyler Jeffrey &amp; Bryce Panza</title>
+  <!-- Tailwind CSS for basic layout and typography utilities -->
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-white text-[#111111] font-sans antialiased leading-[1.6] px-4 py-10 sm:py-14">
+
+  <!-- Centered single-column container (~720px max-width) -->
+  <main class="max-w-[720px] mx-auto space-y-10">
+
+    <!-- 1. Title & Authors -->
+    <header class="border-b border-gray-300 pb-6">
+      <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-[#111111] leading-snug">
+        Self-Supervised Bioacoustic Denoising via Spectrogram Autoencoding &amp; Adaptive Masking
+      </h1>
+      <p class="mt-2 text-base text-gray-700">
+        Tyler Jeffrey &amp; Bryce Panza
+      </p>
+    </header>
+
+    <!-- 2. Overview -->
+    <section aria-labelledby="overview-heading" class="space-y-3">
+      <h2 id="overview-heading" class="text-xl font-semibold text-[#111111]">
+        Overview
+      </h2>
+      <p class="text-base text-[#111111]">
+        Wild avian field recordings are routinely degraded by non-stationary environmental noise such as wind, rain, and distant rumble, and naturally paired clean ground-truth audio does not exist for supervised training. Instead of learning bird vocalizations directly, we train a 2D Convolutional Autoencoder (CAE) strictly on ambient forest noise patches. Because the model only learns the background noise manifold, structured bird syllables fail reconstruction and stand out as positive residuals—allowing an adaptive soft mask to isolate and preserve delicate avian harmonics.
+      </p>
+    </section>
+
+    <!-- 3. How It Works (4 Steps) -->
+    <section aria-labelledby="how-it-works-heading" class="space-y-4 border-t border-gray-200 pt-8">
+      <h2 id="how-it-works-heading" class="text-xl font-semibold text-[#111111]">
+        How It Works
+      </h2>
+      <ol class="list-decimal pl-5 space-y-4 text-base text-[#111111]">
+        <li>
+          <strong>Step 1: Time-Frequency Decomposition</strong> — Resample raw field audio to 32 kHz mono and compute the Short-Time Fourier Transform (STFT, N_FFT = 2048, hop = 512) to separate the dB-normalized magnitude spectrogram from the untouched phase angle.
+        </li>
+        <li>
+          <strong>Step 2: Noise-Only Autoencoder Training</strong> — Train a 2D Convolutional Autoencoder ([1, 128, 128] &rarr; [16, 8, 8] &rarr; [1, 128, 128]) strictly on ambient noise patches using Mean Squared Error (MSE) loss so it learns wind, rain, and rumble while failing on structured bird syllables (producing a 4.69&times; higher reconstruction error on vocalizations).
+        </li>
+        <li>
+          <strong>Step 3: Residual &amp; Adaptive Soft Masking</strong> — Subtract the reconstructed noise floor from the input spectrogram (R = max(0, S_noisy &minus; S_noise)) and pass the result through a Sigmoid curve (gain = 20.0, bias = 0.24) to produce a continuous transmission mask M &isin; [0, 1].
+        </li>
+        <li>
+          <strong>Step 4: Waveform Synthesis</strong> — Multiply the original linear magnitude spectrogram by the soft mask and recombine it with the preserved original phase via Inverse STFT (ISTFT) to output a cleaned .wav file.
+        </li>
+      </ol>
+    </section>
+
+    <!-- 4. Quantitative Results -->
+    <section aria-labelledby="results-heading" class="space-y-4 border-t border-gray-200 pt-8">
+      <h2 id="results-heading" class="text-xl font-semibold text-[#111111]">
+        Quantitative Results
+      </h2>
+      <p class="text-sm text-gray-700">
+        Evaluated on real BirdCLEF habitat noise mixtures using a shared 80 dB reference scale across classical baselines and the proposed 2D CAE:
+      </p>
+      <div class="overflow-x-auto">
+        <table class="w-full border-collapse border border-gray-300 text-left text-sm sm:text-base">
+          <thead>
+            <tr class="border-b border-gray-300 bg-gray-50">
+              <th class="border border-gray-300 px-3 py-2 font-semibold text-[#111111]">Method</th>
+              <th class="border border-gray-300 px-3 py-2 font-semibold text-[#111111]">Full SSIM</th>
+              <th class="border border-gray-300 px-3 py-2 font-semibold text-[#111111]">Vocal-Active SSIM</th>
+              <th class="border border-gray-300 px-3 py-2 font-semibold text-[#111111]">Inter-Syllable dB Drop</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="border border-gray-300 px-3 py-2">Noisy Input</td>
+              <td class="border border-gray-300 px-3 py-2">0.1471</td>
+              <td class="border border-gray-300 px-3 py-2">0.2606</td>
+              <td class="border border-gray-300 px-3 py-2">+0.00 dB</td>
+            </tr>
+            <tr>
+              <td class="border border-gray-300 px-3 py-2">Wavelet Shrinkage</td>
+              <td class="border border-gray-300 px-3 py-2">0.4741</td>
+              <td class="border border-gray-300 px-3 py-2">0.3209</td>
+              <td class="border border-gray-300 px-3 py-2">+0.07 dB</td>
+            </tr>
+            <tr>
+              <td class="border border-gray-300 px-3 py-2">Spectral Gate</td>
+              <td class="border border-gray-300 px-3 py-2">0.5305</td>
+              <td class="border border-gray-300 px-3 py-2">0.4113</td>
+              <td class="border border-gray-300 px-3 py-2">+28.58 dB</td>
+            </tr>
+            <tr>
+              <td class="border border-gray-300 px-3 py-2 font-semibold">Proposed 2D CAE</td>
+              <td class="border border-gray-300 px-3 py-2 font-semibold">0.5279</td>
+              <td class="border border-gray-300 px-3 py-2 font-semibold">0.3719</td>
+              <td class="border border-gray-300 px-3 py-2 font-semibold">+28.24 dB</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Audio Comparisons -->
+      <div class="space-y-4 pt-4">
+        <h3 class="text-base font-semibold text-[#111111]">Audio Comparison</h3>
+        <div class="space-y-3">
+          <div>
+            <p class="text-sm font-semibold text-[#111111]">Noisy Field Recording (<code>audio/noisy.wav</code>)</p>
+            <p class="text-sm text-gray-700 mb-1">Original bird vocalization mixed with ambient BirdCLEF forest wind and low-frequency rumble.</p>
+            <audio controls class="w-full">
+              <source src="audio/XC1085542 - Song Sparrow - Melospiza melodia.mp3" type="audio/wav" />
+              Your browser does not support the audio element.
+            </audio>
+          </div>
+          <div>
+            <p class="text-sm font-semibold text-[#111111]">Denoised Output Recording (<code>audio/cleaned.wav</code>)</p>
+            <p class="text-sm text-gray-700 mb-1">Reconstructed waveform after 2D CAE residual soft masking (gain = 20.0, bias = 0.24) and ISTFT synthesis.</p>
+            <audio controls class="w-full">
+              <source src="audio/denoised_audio.wav" type="audio/wav" />
+              Your browser does not support the audio element.
+            </audio>
+          </div>
+        </div>
+      </div>
+
+      <!-- Spectrogram & Similarity Figures -->
+      <div class="space-y-6 pt-4">
+        <h3 class="text-base font-semibold text-[#111111]">Visual Figures</h3>
+        <figure class="space-y-2">
+          <img
+            src="img/Figure_2.webp"
+            alt="Figure 1: 5-Way Method Spectrogram Comparison"
+            onerror="this.src='https://placehold.co/720x360/ffffff/111111?text=img%2Ffigure1.png'"
+            class="max-w-full h-auto border border-gray-300"
+          />
+          <figcaption class="text-sm text-gray-700">
+            <strong>Figure 1:</strong> 5-Way Method Spectrogram Comparison across Original, Noisy Input, Spectral Gate, Wavelet Shrinkage, and the Proposed 2D CAE.
+          </figcaption>
+        </figure>
+        <figure class="space-y-2">
+          <img
+            src="img/Figure_1.webp"
+            alt="Figure 2: SSIM Similarity Maps and 3-Panel Denoising Comparison"
+            onerror="this.src='https://placehold.co/720x360/ffffff/111111?text=img%2Ffigure2.png'"
+            class="max-w-full h-auto border border-gray-300"
+          />
+          <figcaption class="text-sm text-gray-700">
+            <strong>Figure 2:</strong> SSIM Similarity Maps and 3-Panel Denoising Comparison illustrating background noise floor suppression and avian harmonic retention.
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- 5. Datasets & Team Division -->
+    <section aria-labelledby="datasets-team-heading" class="space-y-6 border-t border-gray-200 pt-8">
+      <h2 id="datasets-team-heading" class="text-xl font-semibold text-[#111111]">
+        Datasets &amp; Team Division
+      </h2>
+
+      <div class="space-y-2">
+        <h3 class="text-base font-semibold text-[#111111]">Datasets</h3>
+        <ul class="list-disc pl-5 space-y-2 text-base text-[#111111]">
+          <li>
+            <strong>Kaggle BirdCLEF Soundscapes:</strong> Continuous passive acoustic monitoring field recordings yielding ~3,000 pure ambient noise patches for unsupervised CAE training.
+          </li>
+          <li>
+            <strong>Xeno-Canto Archive:</strong> 60–80 focal recordings balanced across four species (Song Sparrow, American Robin, Great Horned Owl, and Black-capped Chickadee) for controlled evaluation.
+          </li>
+        </ul>
+      </div>
+
+      <div class="space-y-2">
+        <h3 class="text-base font-semibold text-[#111111]">Team Contributions</h3>
+        <ul class="list-disc pl-5 space-y-2 text-base text-[#111111]">
+          <li>
+            <strong>Tyler Jeffrey:</strong>
+          </li>
+          <li>
+            <strong>Bryce Panza:</strong>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+  </main>
+</body>
+</html>
