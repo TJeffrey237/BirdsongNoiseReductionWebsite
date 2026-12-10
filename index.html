@@ -4,117 +4,524 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Self-Supervised Bioacoustic Denoising | Tyler Jeffrey &amp; Bryce Panza</title>
-  <!-- Tailwind CSS for basic layout and typography utilities -->
+  <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            forest: {
+              dark: '#445626',
+              moss: '#52682d',
+              olive: '#6e8b3d',
+              meadow: '#7c9d45',
+              sage: '#96b85d',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #252a22;
+      --muted: #646b60;
+      --accent: #52682d;
+      --line: #e5e8e1;
+      --paper: #ffffff;
+      --canvas: #fafbf9;
+    }
+
+    body {
+      background: var(--canvas) !important;
+      color: var(--ink);
+      font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+      line-height: 1.7;
+    }
+
+    header {
+      background: var(--paper) !important;
+      color: var(--ink);
+      border: 0 !important;
+      border-bottom: 1px solid var(--line);
+    }
+
+    header > div {
+      padding-top: 3.5rem;
+      padding-bottom: 3.5rem;
+    }
+
+    header h1 {
+      color: var(--ink) !important;
+      font-weight: 600;
+      letter-spacing: -0.035em;
+    }
+
+    header p {
+      color: var(--muted) !important;
+      font-weight: 400;
+    }
+
+    main {
+      padding-top: 3rem;
+      padding-bottom: 3rem;
+    }
+
+    main > section.bg-white {
+      background: transparent;
+      border: 0;
+      border-bottom: 1px solid var(--line);
+      border-radius: 0;
+      box-shadow: none;
+      padding: 0 0 2.5rem;
+    }
+
+    main > section.bg-white > div:first-child > div:first-child span,
+    main > section[aria-labelledby="overview-heading"] > div:first-child > span,
+    main > section.grid > div > div:first-child span {
+      display: none;
+    }
+
+    h2, h3 {
+      color: var(--ink) !important;
+      letter-spacing: -0.02em;
+    }
+
+    main > section h2 {
+      font-weight: 600;
+    }
+
+    main p, main li {
+      color: #42483f !important;
+    }
+
+    section[aria-labelledby="pipeline-heading"] .flex-1 {
+      background: transparent;
+      border: 0;
+      border-top: 1px solid var(--line);
+      border-radius: 0;
+      box-shadow: none;
+      padding: 1rem 0;
+    }
+
+    main > section.grid > div {
+      background: transparent;
+      border: 0;
+      border-radius: 0;
+      box-shadow: none;
+      padding: 0;
+    }
+
+    section[aria-labelledby="pipeline-heading"] .flex-1 h3 {
+      font-size: 1rem;
+      font-weight: 600;
+    }
+
+    section[aria-labelledby="pipeline-heading"] .flex-1 p {
+      color: #42483f;
+      margin-top: 0.35rem;
+    }
+
+    section[aria-labelledby="pipeline-heading"] div[aria-hidden="true"] {
+      color: #a0a69c;
+    }
+
+    table {
+      border-color: var(--line);
+    }
+
+    table thead tr {
+      background: #f1f3ef !important;
+      color: var(--ink) !important;
+    }
+
+    table tbody tr,
+    table tbody tr:nth-child(even) {
+      background: transparent !important;
+    }
+
+    table tbody tr:last-child {
+      background: #f1f3ef !important;
+    }
+
+    table th, table td {
+      border-color: var(--line);
+      padding: 0.75rem 1rem;
+    }
+
+    main section figure,
+    main section figure > div > div.rounded-lg,
+    main section audio + * {
+      box-shadow: none;
+    }
+
+    main section figure {
+      border: 0 !important;
+      border-top: 1px solid var(--line) !important;
+      border-radius: 0 !important;
+      background: transparent !important;
+      box-shadow: none !important;
+      padding: 1rem 0 0;
+    }
+
+    main section figure > div > div.rounded-lg {
+      border: 0 !important;
+      border-radius: 0 !important;
+    }
+
+    main section > div.overflow-x-auto {
+      border: 1px solid var(--line);
+      border-radius: 0;
+    }
+
+    main section figure figcaption {
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    main section figure figcaption strong {
+      color: var(--ink);
+    }
+
+    main section .rounded-xl.bg-\[\#96b85d\]\/15 {
+      background: transparent;
+      border: 0;
+      border-left: 2px solid var(--accent);
+      border-radius: 0;
+      padding: 0.25rem 0 0.25rem 1.25rem;
+    }
+
+    main section .rounded-xl.bg-\[\#96b85d\]\/15 h3 {
+      margin-bottom: 0.5rem;
+    }
+
+    main section .rounded-xl.bg-\[\#fcfdfb\],
+    main section .rounded-xl.bg-\[\#96b85d\]\/15.p-4 {
+      background: transparent;
+      border: 0;
+      border-top: 1px solid var(--line);
+      border-radius: 0;
+      padding: 1rem 0;
+    }
+
+    main section .rounded-xl.bg-\[\#96b85d\]\/15.p-4 {
+      border-top-color: var(--accent);
+    }
+
+    main section .rounded-lg.bg-\[\#fcfdfb\] {
+      background: transparent;
+      border: 0;
+      border-top: 1px solid var(--line);
+      border-radius: 0;
+      padding: 1rem 0;
+    }
+
+    @media (max-width: 640px) {
+      header > div {
+        padding-top: 2.5rem;
+        padding-bottom: 2.5rem;
+      }
+
+      main {
+        padding-top: 2rem;
+      }
+    }
+  </style>
 </head>
-<body class="bg-white text-[#111111] font-sans antialiased leading-[1.6] px-4 py-10 sm:py-14">
+<body class="bg-[#fcfdfb] text-[#1c2411] font-sans antialiased leading-relaxed">
 
-  <!-- Centered single-column container (~720px max-width) -->
-  <main class="max-w-[720px] mx-auto space-y-10">
-
-    <!-- 1. Title & Authors -->
-    <header class="border-b border-gray-300 pb-6">
-      <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-[#111111] leading-snug">
-        Unsupervised Birdsong Noise Reduction
+  <!-- Top Forest-Green Hero Banner -->
+  <header class="bg-[#445626] text-white border-b-4 border-[#6e8b3d]">
+    <div class="max-w-5xl mx-auto px-5 py-10 sm:py-14">
+      <h1 class="text-2xl sm:text-4xl font-bold tracking-tight text-white leading-tight max-w-4xl">
+        Self-Supervised Birdsong Noise Reduction
       </h1>
-      <p class="mt-2 text-base text-gray-700">
+      <p class="mt-4 text-base sm:text-lg text-[#e9f2dc] font-medium">
         Tyler Jeffrey &amp; Bryce Panza
       </p>
-    </header>
+      <a
+        href="https://github.com/TJeffrey237/Birdsong-Noise-Reduction"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="mt-3 inline-flex items-center rounded-md bg-[#52682d] px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-[#445626] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#52682d]"
+      >
+        See GitHub Repository
+      </a>
+    </div>
+  </header>
 
-    <!-- 2. Overview -->
-    <section aria-labelledby="overview-heading" class="space-y-3">
-      <h2 id="overview-heading" class="text-xl font-semibold text-[#111111]">
-        Overview
-      </h2>
-      <p class="text-base text-[#111111]">
-        Wild avian field recordings are routinely degraded by non-stationary environmental noise such as wind, rain, and distant rumble, and naturally paired clean ground-truth audio does not exist for supervised training. Instead of learning bird vocalizations directly, we train a 2D Convolutional Autoencoder (CAE) strictly on ambient forest noise patches. Because the model only learns the background noise manifold, structured bird syllables fail reconstruction and stand out as positive residuals—allowing an adaptive soft mask to isolate and preserve delicate avian harmonics.
-      </p>
+  <!-- Main Content Container -->
+  <main class="max-w-5xl mx-auto px-5 py-10 space-y-12">
+
+    <!-- 1. Project Overview (Formula-Free Plain English) -->
+    <section aria-labelledby="overview-heading" class="bg-white rounded-xl border border-[#96b85d]/60 p-6 sm:p-8 shadow-sm">
+      <div class="flex items-center gap-3 mb-4">
+        <span class="w-2.5 h-7 rounded-full bg-[#445626]"></span>
+        <h2 id="overview-heading" class="text-xl sm:text-2xl font-bold text-[#445626]">
+        About
+        </h2>
+      </div>
+      <div class="space-y-4 text-[#263018] text-base">
+        <p>
+          Field recordings contain unpredictable wind, rain, water, and mechanical noise, but clean reference recordings are rarely available.
+        </p>
+        <p>
+          We turn audio into a spectrogram and train a convolutional autoencoder on ambient forest noise. It reconstructs the background but not structured bird calls; subtracting its estimate isolates the calls. A smooth mask suppresses remaining noise, then the original timing is restored to produce clean audio.
+        </p>
+      </div>
+
     </section>
 
-    <!-- 3. How It Works (4 Steps) -->
-    <section aria-labelledby="how-it-works-heading" class="space-y-4 border-t border-gray-200 pt-8">
-      <h2 id="how-it-works-heading" class="text-xl font-semibold text-[#111111]">
-        How It Works
-      </h2>
-      <ol class="list-decimal pl-5 space-y-4 text-base text-[#111111]">
-        <li>
-          <strong>Step 1: Time-Frequency Decomposition</strong> — Resample raw field audio to 32 kHz mono and compute the Short-Time Fourier Transform (STFT, N_FFT = 2048, hop = 512) to separate the dB-normalized magnitude spectrogram from the untouched phase angle.
-        </li>
-        <li>
-          <strong>Step 2: Noise-Only Autoencoder Training</strong> — Train a 2D Convolutional Autoencoder ([1, 128, 128] &rarr; [16, 8, 8] &rarr; [1, 128, 128]) strictly on ambient noise patches using Mean Squared Error (MSE) loss so it learns wind, rain, and rumble while failing on structured bird syllables (producing a 4.69&times; higher reconstruction error on vocalizations).
-        </li>
-        <li>
-          <strong>Step 3: Residual &amp; Adaptive Soft Masking</strong> — Subtract the reconstructed noise floor from the input spectrogram (R = max(0, S_noisy &minus; S_noise)) and pass the result through a Sigmoid curve (gain = 20.0, bias = 0.24) to produce a continuous transmission mask M &isin; [0, 1].
-        </li>
-        <li>
-          <strong>Step 4: Waveform Synthesis</strong> — Multiply the original linear magnitude spectrogram by the soft mask and recombine it with the preserved original phase via Inverse STFT (ISTFT) to output a cleaned .wav file.
-        </li>
-      </ol>
+    <!-- 2. Pipeline Flowchart (Replacing "How It Works") -->
+    <section aria-labelledby="pipeline-heading" class="bg-white rounded-xl border border-[#96b85d]/60 p-6 sm:p-8 shadow-sm">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-6">
+        <div class="flex items-center gap-3">
+          <span class="w-2.5 h-7 rounded-full bg-[#52682d]"></span>
+          <h2 id="pipeline-heading" class="text-xl sm:text-2xl font-bold text-[#445626]">
+            How it works
+          </h2>
+        </div>
+      </div>
+
+      <!-- Responsive 5-Step Flowchart with Directional SVG Connectors -->
+      <div class="flex flex-col lg:flex-row items-stretch justify-between gap-3">
+
+        <!-- Step 1 -->
+        <div class="flex-1 rounded-xl border-2 border-[#52682d] bg-[#fcfdfb] p-4 flex flex-col justify-between shadow-sm">
+          <div>
+            <h3 class="text-base font-bold text-[#445626]">Audio to Spectrogram</h3>
+            <p class="mt-2 text-sm text-[#2d381c]">
+              Standardize field recordings to 32 kHz mono and split the sound into a 2D pitch-versus-time volume map while saving the original wave timing separately.
+            </p>
+          </div>
+        </div>
+
+        <!-- Arrow 1 -> 2 -->
+        <div class="flex items-center justify-center py-1 lg:py-0 lg:px-0.5 text-[#6e8b3d]" aria-hidden="true">
+          <svg class="w-6 h-6 rotate-90 lg:rotate-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 5l7 7-7 7M5 12h14" />
+          </svg>
+        </div>
+
+        <!-- Step 2 -->
+        <div class="flex-1 rounded-xl border-2 border-[#52682d] bg-[#fcfdfb] p-4 flex flex-col justify-between shadow-sm">
+          <div>
+            <h3 class="text-base font-bold text-[#445626]">Noise-Only Autoencoder</h3>
+            <p class="mt-2 text-sm text-[#2d381c]">
+              Train a 2D Convolutional Autoencoder strictly on pure ambient forest noise patches so it learns to rebuild wind, rain, and low rumble.
+            </p>
+          </div>
+        </div>
+
+        <!-- Arrow 2 -> 3 -->
+        <div class="flex items-center justify-center py-1 lg:py-0 lg:px-0.5 text-[#6e8b3d]" aria-hidden="true">
+          <svg class="w-6 h-6 rotate-90 lg:rotate-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 5l7 7-7 7M5 12h14" />
+          </svg>
+        </div>
+
+        <!-- Step 3 -->
+        <div class="flex-1 rounded-xl border-2 border-[#6e8b3d] bg-[#96b85d]/10 p-4 flex flex-col justify-between shadow-sm">
+          <div>
+            <h3 class="text-base font-bold text-[#445626]">Residual Bird Isolation</h3>
+            <p class="mt-2 text-sm text-[#2d381c]">
+              Subtract the autoencoder's rebuilt background from the noisy recording; steady ambient noise cancels out while sharp bird calls stand out clearly.
+            </p>
+          </div>
+        </div>
+
+        <!-- Arrow 3 -> 4 -->
+        <div class="flex items-center justify-center py-1 lg:py-0 lg:px-0.5 text-[#6e8b3d]" aria-hidden="true">
+          <svg class="w-6 h-6 rotate-90 lg:rotate-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 5l7 7-7 7M5 12h14" />
+          </svg>
+        </div>
+
+        <!-- Step 4 -->
+        <div class="flex-1 rounded-xl border-2 border-[#6e8b3d] bg-[#96b85d]/10 p-4 flex flex-col justify-between shadow-sm">
+          <div>
+            <h3 class="text-base font-bold text-[#445626]">Smooth Dimmer Mask</h3>
+            <p class="mt-2 text-sm text-[#2d381c]">
+              Convert the leftover bird energy into a continuous volume fader between 0% and 100% that mutes background hiss while letting bird harmonics pass smoothly.
+            </p>
+          </div>
+        </div>
+
+        <!-- Arrow 4 -> 5 -->
+        <div class="flex items-center justify-center py-1 lg:py-0 lg:px-0.5 text-[#6e8b3d]" aria-hidden="true">
+          <svg class="w-6 h-6 rotate-90 lg:rotate-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 5l7 7-7 7M5 12h14" />
+          </svg>
+        </div>
+
+        <!-- Step 5 -->
+        <div class="flex-1 rounded-xl border-2 border-[#445626] bg-[#445626] text-white p-4 flex flex-col justify-between shadow-sm">
+          <div>
+            <h3 class="text-base font-bold text-white">Clean Audio Synthesis</h3>
+            <p class="mt-2 text-sm text-[#e9f2dc]">
+              Apply the dimmer mask to the original volume map and recombine it with the untouched wave timing from Step 1 to export clean, natural audio.
+            </p>
+          </div>
+        </div>
+
+      </div>
     </section>
 
-    <!-- 4. Quantitative Results -->
-    <section aria-labelledby="results-heading" class="space-y-4 border-t border-gray-200 pt-8">
-      <h2 id="results-heading" class="text-xl font-semibold text-[#111111]">
-        Quantitative Results
-      </h2>
-      <p class="text-sm text-gray-700">
-        Evaluated on real BirdCLEF habitat noise mixtures using a shared 80 dB reference scale across classical baselines and the proposed 2D CAE:
-      </p>
-      <div class="overflow-x-auto">
-        <table class="w-full border-collapse border border-gray-300 text-left text-sm sm:text-base">
+    <!-- 3. Quantitative Results (Mean & Std Dev + Two Uploaded Plots + Audio Players) -->
+    <section aria-labelledby="results-heading" class="bg-white rounded-xl border border-[#96b85d]/60 p-6 sm:p-8 shadow-sm space-y-8">
+      <div>
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-3">
+          <div class="flex items-center gap-3">
+            <span class="w-2.5 h-7 rounded-full bg-[#445626]"></span>
+            <h2 id="results-heading" class="text-xl sm:text-2xl font-bold text-[#445626]">
+              Results
+            </h2>
+          </div>
+        </div>
+        <p class="text-base text-[#263018]">
+          We benchmarked our model across <strong>61 Xeno-Canto recordings</strong> spanning four distinct bird species (15 American Robin, 15 Black-capped Chickadee, 15 Great Horned Owl, and 16 Song Sparrow) corrupted with broadband noise, comparing <strong>Mean &plusmn; Standard Deviation</strong> across three acoustic metrics:
+        </p>
+      </div>
+
+      <!-- Mean ± Std Dev Summary Table -->
+      <div class="overflow-x-auto rounded-lg border border-[#52682d]">
+        <table class="w-full border-collapse text-left text-sm sm:text-base">
           <thead>
-            <tr class="border-b border-gray-300 bg-gray-50">
-              <th class="border border-gray-300 px-3 py-2 font-semibold text-[#111111]">Method</th>
-              <th class="border border-gray-300 px-3 py-2 font-semibold text-[#111111]">Full SSIM</th>
-              <th class="border border-gray-300 px-3 py-2 font-semibold text-[#111111]">Vocal-Active SSIM</th>
-              <th class="border border-gray-300 px-3 py-2 font-semibold text-[#111111]">Inter-Syllable dB Drop</th>
+            <tr class="bg-[#445626] text-white">
+              <th class="px-4 py-3 font-semibold">Denoising Method</th>
+              <th class="px-4 py-3 font-semibold">Full Spectrogram SSIM</th>
+              <th class="px-4 py-3 font-semibold">Vocal-Active SSIM</th>
+              <th class="px-4 py-3 font-semibold">Inter-Syllable dB Drop</th>
             </tr>
           </thead>
-          <tbody>
-            <tr>
-              <td class="border border-gray-300 px-3 py-2">Noisy Input</td>
-              <td class="border border-gray-300 px-3 py-2">0.1471</td>
-              <td class="border border-gray-300 px-3 py-2">0.2606</td>
-              <td class="border border-gray-300 px-3 py-2">+0.00 dB</td>
+          <tbody class="divide-y divide-[#96b85d]/40">
+            <tr class="bg-white">
+              <td class="px-4 py-3 font-medium text-[#1c2411]">Noisy Input (Baseline)</td>
+              <td class="px-4 py-3 text-[#2d381c]">0.0496 &plusmn; 0.0249</td>
+              <td class="px-4 py-3 text-[#2d381c]">0.0731 &plusmn; 0.0310</td>
+              <td class="px-4 py-3 text-[#2d381c]">0.00 &plusmn; 0.00 dB</td>
             </tr>
-            <tr>
-              <td class="border border-gray-300 px-3 py-2">Wavelet Shrinkage</td>
-              <td class="border border-gray-300 px-3 py-2">0.4741</td>
-              <td class="border border-gray-300 px-3 py-2">0.3209</td>
-              <td class="border border-gray-300 px-3 py-2">+0.07 dB</td>
+            <tr class="bg-[#fcfdfb]">
+              <td class="px-4 py-3 font-medium text-[#1c2411]">Wavelet Shrinkage</td>
+              <td class="px-4 py-3 text-[#2d381c]">0.0639 &plusmn; 0.0290</td>
+              <td class="px-4 py-3 text-[#2d381c]">0.0907 &plusmn; 0.0388</td>
+              <td class="px-4 py-3 text-[#2d381c]">+10.39 &plusmn; 1.30 dB</td>
             </tr>
-            <tr>
-              <td class="border border-gray-300 px-3 py-2">Spectral Gate</td>
-              <td class="border border-gray-300 px-3 py-2">0.5305</td>
-              <td class="border border-gray-300 px-3 py-2">0.4113</td>
-              <td class="border border-gray-300 px-3 py-2">+28.58 dB</td>
+            <tr class="bg-white">
+              <td class="px-4 py-3 font-medium text-[#1c2411]">Spectral Gate</td>
+              <td class="px-4 py-3 text-[#2d381c]">0.1851 &plusmn; 0.1776</td>
+              <td class="px-4 py-3 text-[#2d381c]">0.1832 &plusmn; 0.1461</td>
+              <td class="px-4 py-3 text-[#2d381c]">+30.14 &plusmn; 1.91 dB</td>
             </tr>
-            <tr>
-              <td class="border border-gray-300 px-3 py-2 font-semibold">Proposed 2D CAE</td>
-              <td class="border border-gray-300 px-3 py-2 font-semibold">0.5279</td>
-              <td class="border border-gray-300 px-3 py-2 font-semibold">0.3719</td>
-              <td class="border border-gray-300 px-3 py-2 font-semibold">+28.24 dB</td>
+            <tr class="bg-[#96b85d]/20 font-semibold text-[#1c2411]">
+              <td class="px-4 py-3 text-[#445626]">Proposed CAE Soft Masking</td>
+              <td class="px-4 py-3 text-[#445626]">0.0591 &plusmn; 0.0217</td>
+              <td class="px-4 py-3 text-[#445626]">0.0789 &plusmn; 0.0251</td>
+              <td class="px-4 py-3 text-[#445626]">+28.25 &plusmn; 2.42 dB</td>
             </tr>
           </tbody>
         </table>
       </div>
 
-      <!-- Audio Comparisons -->
-      <div class="space-y-4 pt-4">
-        <h3 class="text-base font-semibold text-[#111111]">Audio Comparison</h3>
-        <div class="space-y-3">
-          <div>
-            <p class="text-sm font-semibold text-[#111111]">Noisy Field Recording (<code>audio/noisy.wav</code>)</p>
-            <p class="text-sm text-gray-700 mb-1">Original bird vocalization mixed with ambient BirdCLEF forest wind and low-frequency rumble.</p>
+      <!-- Discussion of Mean & Standard Deviation Takeaways -->
+      <div class="rounded-xl bg-[#96b85d]/15 border-l-4 border-[#52682d] p-5 space-y-2.5">
+        <h3 class="text-base font-bold text-[#445626]">
+          Key findings
+        </h3>
+        <ul class="list-disc pl-5 space-y-2 text-sm sm:text-base text-[#263018]">
+          <li>
+            <strong>Noise suppression:</strong> CAE reduces inter-syllable noise by 28.25 &plusmn; 2.42 dB, close to Spectral Gate (+30.14 dB) and above Wavelet Shrinkage (+10.39 dB).
+          </li>
+          <li>
+            <strong>Consistency:</strong> CAE has the lowest SSIM variation (&plusmn;0.0217 full, &plusmn;0.0251 vocal-active), compared with &plusmn;0.1776 full for Spectral Gate.
+          </li>
+          <li>
+            <strong>Evaluation:</strong> The model targets forest noise at 0&ndash;2 kHz; broadband test noise spans 0&ndash;16 kHz. On habitat recordings, CAE reaches 0.5279 Full SSIM.
+          </li>
+        </ul>
+      </div>
+
+      <!-- Spaces for the Two Uploaded Benchmark Plots -->
+      <div class="space-y-4">
+        <h3 class="text-lg font-bold text-[#445626] border-b border-[#96b85d]/50 pb-2">
+          Benchmark plots
+        </h3>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+          <!-- Plot 1: Species-Stratified Boxplot -->
+          <figure class="rounded-xl border-2 border-[#6e8b3d]/60 bg-[#fcfdfb] p-4 flex flex-col justify-between shadow-sm">
+            <div>
+              <div class="rounded-lg overflow-hidden border border-[#96b85d]/50 bg-white">
+                <img
+                  src="img/plot1.png"
+                  alt="Species-Stratified Boxplot with Strip Overlay (Vocal-Active SSIM)"
+                  onerror="this.src='https://placehold.co/800x620/f4f7ef/445626?text=Plot+1%3A+Species-Stratified+Boxplot+%28img%2Fplot1.jpg%29'"
+                  class="w-full h-auto object-contain"
+                />
+              </div>
+            </div>
+            <figcaption class="mt-3 text-sm text-[#263018]">
+              <strong class="text-[#445626]">Vocal-active SSIM by species.</strong> CAE results show compact spreads across all four species, without the large Spectral Gate outliers.
+            </figcaption>
+          </figure>
+
+          <!-- Plot 2: Trade-Off Scatter Plot -->
+          <figure class="rounded-xl border-2 border-[#6e8b3d]/60 bg-[#fcfdfb] p-4 flex flex-col justify-between shadow-sm">
+            <div>
+              <div class="rounded-lg overflow-hidden border border-[#96b85d]/50 bg-white">
+                <img
+                  src="img/plot2.png"
+                  alt="Trade-Off: Inter-Syllable dB Drop vs. Vocal-Active SSIM"
+                  onerror="this.src='https://placehold.co/800x500/f4f7ef/445626?text=Plot+2%3A+dB+Drop+vs.+Vocal-Active+SSIM+%28img%2Fplot2.png%29'"
+                  class="w-full h-auto object-contain"
+                />
+              </div>
+            </div>
+            <figcaption class="mt-3 text-sm text-[#263018]">
+              <strong class="text-[#445626]">Suppression vs. vocal preservation.</strong> Across 61 recordings, CAE clusters near +28 dB of noise reduction, above Noisy Input and Wavelet Shrinkage.
+            </figcaption>
+          </figure>
+
+        </div>
+      </div>
+
+      <!-- Audio Comparison Players -->
+      <div class="space-y-4 pt-2">
+        <h3 class="text-lg font-bold text-[#445626] border-b border-[#96b85d]/50 pb-2">
+          Listen
+        </h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <!-- Noisy Audio -->
+          <div class="rounded-xl border border-[#7c9d45] bg-[#fcfdfb] p-4">
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-sm font-bold text-[#445626]">Noisy recording</span>
+            </div>
+            <p class="text-xs sm:text-sm text-[#2d381c] mb-3">
+              Original field recording with environmental noise.
+            </p>
             <audio controls class="w-full">
-              <source src="audio/XC1085542 - Song Sparrow - Melospiza melodia.mp3" type="audio/wav" />
+              <source src="audio/XC1085542 - Song Sparrow - Melospiza melodia.mp3" type="audio/mp3" />
               Your browser does not support the audio element.
             </audio>
           </div>
-          <div>
-            <p class="text-sm font-semibold text-[#111111]">Denoised Output Recording (<code>audio/cleaned.wav</code>)</p>
-            <p class="text-sm text-gray-700 mb-1">Reconstructed waveform after 2D CAE residual soft masking (gain = 20.0, bias = 0.24) and ISTFT synthesis.</p>
+
+          <!-- Cleaned Audio -->
+          <div class="rounded-xl border-2 border-[#52682d] bg-[#96b85d]/15 p-4">
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-sm font-bold text-[#445626]">Denoised</span>
+            </div>
+            <p class="text-xs sm:text-sm text-[#263018] mb-3">
+              Output after noise reduction.
+            </p>
             <audio controls class="w-full">
               <source src="audio/denoised_audio.wav" type="audio/wav" />
               Your browser does not support the audio element.
@@ -122,66 +529,54 @@
           </div>
         </div>
       </div>
-
-      <!-- Spectrogram & Similarity Figures -->
-      <div class="space-y-6 pt-4">
-        <h3 class="text-base font-semibold text-[#111111]">Visual Figures</h3>
-        <figure class="space-y-2">
-          <img
-            src="img/Figure_2.webp"
-            alt="Figure 1: 5-Way Method Spectrogram Comparison"
-            onerror="this.src='https://placehold.co/720x360/ffffff/111111?text=img%2Ffigure1.png'"
-            class="max-w-full h-auto border border-gray-300"
-          />
-          <figcaption class="text-sm text-gray-700">
-            <strong>Figure 1:</strong> 5-Way Method Spectrogram Comparison across Original, Noisy Input, Spectral Gate, Wavelet Shrinkage, and the Proposed 2D CAE.
-          </figcaption>
-        </figure>
-        <figure class="space-y-2">
-          <img
-            src="img/Figure_1.webp"
-            alt="Figure 2: SSIM Similarity Maps and 3-Panel Denoising Comparison"
-            onerror="this.src='https://placehold.co/720x360/ffffff/111111?text=img%2Ffigure2.png'"
-            class="max-w-full h-auto border border-gray-300"
-          />
-          <figcaption class="text-sm text-gray-700">
-            <strong>Figure 2:</strong> SSIM Similarity Maps and 3-Panel Denoising Comparison illustrating background noise floor suppression and avian harmonic retention.
-          </figcaption>
-        </figure>
-      </div>
     </section>
 
-    <!-- 5. Datasets & Team Division -->
-    <section aria-labelledby="datasets-team-heading" class="space-y-6 border-t border-gray-200 pt-8">
-      <h2 id="datasets-team-heading" class="text-xl font-semibold text-[#111111]">
-        Datasets &amp; Team Division
-      </h2>
+    <!-- 4. Datasets & Team Contributions -->
+    <section aria-labelledby="datasets-team-heading" class="grid grid-cols-1 md:grid-cols-2 gap-6">
 
-      <div class="space-y-2">
-        <h3 class="text-base font-semibold text-[#111111]">Datasets</h3>
-        <ul class="list-disc pl-5 space-y-2 text-base text-[#111111]">
-          <li>
-            <strong>Kaggle BirdCLEF Soundscapes:</strong> Continuous passive acoustic monitoring field recordings yielding ~3,000 pure ambient noise patches for unsupervised CAE training.
+      <!-- Datasets Card -->
+      <div class="bg-white rounded-xl border border-[#96b85d]/60 p-6 shadow-sm space-y-4">
+        <div class="flex items-center gap-3">
+          <span class="w-2.5 h-6 rounded-full bg-[#6e8b3d]"></span>
+          <h2 id="datasets-team-heading" class="text-xl font-bold text-[#445626]">
+            Data
+          </h2>
+        </div>
+        <ul class="space-y-3 text-sm sm:text-base text-[#263018]">
+          <li class="rounded-lg bg-[#fcfdfb] border border-[#96b85d]/40 p-3.5">
+            <strong class="text-[#445626] block">Kaggle BirdCLEF Soundscapes</strong>
+            Continuous wild forest monitoring recordings yielding ~3,000 quiet ambient noise patches (wind, rain, and foliage rumble) used to train the noise-only autoencoder without human labels.
           </li>
-          <li>
-            <strong>Xeno-Canto Archive:</strong> 60–80 focal recordings balanced across four species (Song Sparrow, American Robin, Great Horned Owl, and Black-capped Chickadee) for controlled evaluation.
+          <li class="rounded-lg bg-[#fcfdfb] border border-[#96b85d]/40 p-3.5">
+            <strong class="text-[#445626] block">Xeno-Canto Avian Archive (61 Recordings)</strong>
+            Focal bird recordings balanced across four species (American Robin, Black-capped Chickadee, Great Horned Owl, and Song Sparrow) used for controlled multi-species benchmarking.
           </li>
         </ul>
       </div>
 
-      <div class="space-y-2">
-        <h3 class="text-base font-semibold text-[#111111]">Team Contributions</h3>
-        <ul class="list-disc pl-5 space-y-2 text-base text-[#111111]">
-          <li>
-            <strong>Tyler Jeffrey:</strong>
+      <!-- Team Contributions Card -->
+      <div class="bg-white rounded-xl border border-[#96b85d]/60 p-6 shadow-sm space-y-4">
+        <div class="flex items-center gap-3">
+          <span class="w-2.5 h-6 rounded-full bg-[#7c9d45]"></span>
+          <h2 class="text-xl font-bold text-[#445626]">
+            Contributors
+          </h2>
+        </div>
+        <ul class="space-y-3 text-sm sm:text-base text-[#263018]">
+          <li class="rounded-lg bg-[#fcfdfb] border border-[#96b85d]/40 p-3.5">
+            <strong class="text-[#445626] block">Tyler Jeffrey &mdash; Autoencoder &amp; Soft Masking</strong>
+            Developed the quiet-patch extraction loader, trained the 2D Convolutional Autoencoder on ambient birdCLEF noise, built the smooth dimmer mask synthesis pipeline.
           </li>
-          <li>
-            <strong>Bryce Panza:</strong>
+          <li class="rounded-lg bg-[#fcfdfb] border border-[#96b85d]/40 p-3.5">
+            <strong class="text-[#445626] block">Bryce Panza &mdash; Signal Infrastructure &amp; Baselines</strong>
+            Built the 32 kHz audio standardization and spectrogram conversion pipeline, implemented the Spectral Gate and Wavelet Shrinkage baselines, and computed acoustic attenuation and similarity benchmarks.
           </li>
         </ul>
       </div>
+
     </section>
 
   </main>
+
 </body>
 </html>
